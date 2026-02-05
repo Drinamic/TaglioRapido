@@ -1,14 +1,14 @@
 /barber-pwa
- ├── docker-compose.yml                  (da creare)
+ ├── docker-compose.yml
  ├── nginx/
- │    └── nginx.conf                     (da creare)
+ │    └── nginx.conf
  ├── backend/
- │    ├── Dockerfile                     (da creare)
- │    ├── package.json                   (da creare)
- │    ├── tsconfig.json                  (da creare)
+ │    ├── Dockerfile
+ │    ├── package.json
+ │    ├── tsconfig.json
  │    └── src/
- │         ├── app.module.ts             (da creare)
- │         ├── main.ts                   (da creare)
+ │         ├── app.module.ts
+ │         ├── main.ts
  │         ├── auth/
  │         │    ├── auth.module.ts
  │         │    ├── auth.controller.ts
@@ -32,19 +32,19 @@
  │         └── database/
  │              └── database.module.ts
  └── frontend/
-      ├── Dockerfile                     (da creare)
-      ├── package.json                   (da creare)
-      ├── tsconfig.json                  (da creare)
-      ├── vite.config.ts                 (da creare)
+      ├── Dockerfile
+      ├── package.json
+      ├── tsconfig.json
+      ├── vite.config.ts
       ├── public/
-      │    ├── manifest.json             (da creare)
+      │    ├── manifest.json
       │    └── icons/
-      │         ├── icon-192x192.png     (da creare)
-      │         └── icon-512x512.png     (da creare)
+      │         ├── icon-192x192.png
+      │         └── icon-512x512.png
       └── src/
-           ├── main.tsx                  (da creare)
-           ├── App.tsx                   (da creare)
-           ├── service-worker.ts         (da creare)
+           ├── main.tsx
+           ├── App.tsx
+           ├── service-worker.ts
            ├── api/
            │    ├── client.ts
            │    ├── auth.ts
