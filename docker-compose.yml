@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  # Database PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: barber-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: barber_pwa
+      POSTGRES_USER: barber_user
+      POSTGRES_PASSWORD: barber_password_change_in_prod
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - barber-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barber_user -d barber_pwa"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Backend NestJS
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: barber-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: barber_pwa
+      DATABASE_USER: barber_user
+      DATABASE_PASSWORD: barber_password_change_in_prod
+      JWT_SECRET: change_this_secret_in_production_use_env_file
+      JWT_EXPIRATION: 7d
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - barber-network
+    volumes:
+      - ./backend/src:/app/src
+    command: npm run start:prod
+
+  # Frontend React
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: barber-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - barber-network
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: barber-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - barber-network
+
+networks:
+  barber-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
