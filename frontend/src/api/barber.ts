@@ -1,0 +1,39 @@
+import { apiClient } from './client';
+
+export interface WeeklyHours {
+  [day: string]: {
+    open: string; // HH:MM
+    close: string; // HH:MM
+  };
+}
+
+export interface BarberProfile {
+  id: string;
+  name: string;
+  email: string;
+  weeklyHours?: WeeklyHours;
+  closedDates: string[];
+  defaultSlotDuration: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UpdateProfileRequest {
+  weeklyHours?: WeeklyHours;
+  closedDates?: string[];
+  defaultSlotDuration?: number;
+}
+
+export const barberApi = {
+  // Ottieni profilo barbiere (auth)
+  getProfile: async (): Promise<BarberProfile> => {
+    const { data } = await apiClient.get<BarberProfile>('/barber/profile');
+    return data;
+  },
+
+  // Aggiorna profilo barbiere (auth)
+  updateProfile: async (request: UpdateProfileRequest): Promise<BarberProfile> => {
+    const { data } = await apiClient.patch<BarberProfile>('/barber/profile', request);
+    return data;
+  },
+};
