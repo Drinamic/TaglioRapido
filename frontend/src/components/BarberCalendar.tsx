@@ -18,11 +18,19 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
   const canGoPrev = currentWeekStart > startOfWeek(today, { weekStartsOn: 1 });
 
   const goToPrevWeek = () => {
-    if (canGoPrev) setCurrentWeekStart(addWeeks(currentWeekStart, -1));
+    if (canGoPrev) {
+      const newWeekStart = addWeeks(currentWeekStart, -1);
+      setCurrentWeekStart(newWeekStart);
+      onSelectDate(newWeekStart);
+    }
   };
 
   const goToNextWeek = () => {
-    if (canGoNext) setCurrentWeekStart(addWeeks(currentWeekStart, 1));
+    if (canGoNext) {
+      const newWeekStart = addWeeks(currentWeekStart, 1);
+      setCurrentWeekStart(newWeekStart);
+      onSelectDate(newWeekStart);
+    }
   };
 
   return (

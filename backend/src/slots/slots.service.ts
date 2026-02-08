@@ -92,7 +92,7 @@ export class SlotsService {
       where: {
         barberId,
         date,
-        available: true,
+        //available: true,
       },
       order: {
         startTime: 'ASC',
