@@ -17,20 +17,13 @@ export const Navbar = () => {
     <nav className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white shadow-2xl border-b border-gray-700">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          {/* Icona sinistra */}
-          <div className="flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl shadow-lg">
+          {/* Logo cliccabile */}
+          <Link to="/" className="flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl shadow-lg hover:scale-110 transition-transform">
             <span className="text-2xl">💈</span>
-          </div>
-
-          {/* Titolo centrale */}
-          <Link to="/" className="absolute left-1/2 transform -translate-x-1/2">
-            <div className="text-center">
-              <span className="text-2xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-300">
-                Barber PWA
-              </span>
-              <p className="text-xs text-gray-400">Sistema prenotazioni</p>
-            </div>
           </Link>
+
+          {/* Spazio vuoto centrale */}
+          <div className="flex-1"></div>
 
           {/* Menu destra */}
           <div className="flex items-center gap-2">
@@ -81,7 +74,7 @@ export const Navbar = () => {
                 to="/barber/login"
                 className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 rounded-lg transition-all"
               >
-                <span className="text-xl">🔐</span>
+                <span className="text-xl">🔑</span>
               </Link>
             )}
           </div>
