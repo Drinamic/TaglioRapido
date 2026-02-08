@@ -5,6 +5,7 @@ import { BookingSuccessPage } from './pages/BookingSuccessPage';
 import { BookingCheckPage } from './pages/BookingCheckPage';
 import { BarberLoginPage } from './pages/BarberLoginPage';
 import { BarberDashboardPage } from './pages/BarberDashboardPage';
+import { BarberSettingsPage } from './pages/BarberSettingsPage';
 import { useAuthStore } from './hooks/useAuth';
 
 // Protected route per barbiere
@@ -37,6 +38,14 @@ function App() {
             element={
               <ProtectedRoute>
                 <BarberDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/barber/settings"
+            element={
+              <ProtectedRoute>
+                <BarberSettingsPage />
               </ProtectedRoute>
             }
           />

@@ -47,6 +47,13 @@ export const Navbar = () => {
                   <span className="mr-2">📊</span>
                   Dashboard
                 </Link>
+                <Link
+                  to="/barber/settings"
+                  className="hidden md:flex items-center text-sm font-semibold hover:text-primary-400 transition-colors px-4 py-2 rounded-lg hover:bg-gray-800"
+                >
+                  <span className="mr-2">⚙️</span>
+                  Impostazioni
+                </Link>
                 <button
                   onClick={handleLogout}
                   className="flex items-center text-sm bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 px-4 py-2 rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl"
