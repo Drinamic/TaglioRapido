@@ -13,7 +13,7 @@ import { BookingsModule } from './bookings/bookings.module';
     // Configurazione variabili d'ambiente
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: '.env',
+      envFilePath: '../.env',
     }),
 
     // Database PostgreSQL

@@ -1,1 +1,42 @@
-node_modules
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+backend/dist/
+frontend/dist/
+frontend/build/
+
+# Environment files
+.env
+.env.local
+.env.development
+.env.production
+_env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Database
+*.sqlite
+*.db
+
+# Docker
+.docker/
+
+# Temporary files
+*.tmp
+.cache/
