@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString, IsOptional, IsEnum, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional, IsEnum, IsUUID, IsInt, Min } from 'class-validator';
 import { BookingStatus } from '../booking.entity';
 
 export class CreateBookingDto {
@@ -12,7 +12,7 @@ export class CreateBookingDto {
 
   @IsString()
   @IsNotEmpty()
-  clientPhone: string; // Formato: +39...
+  clientPhone: string;
 
   @IsString()
   @IsOptional()
@@ -23,10 +23,15 @@ export class UpdateBookingStatusDto {
   @IsEnum(BookingStatus)
   @IsNotEmpty()
   status: BookingStatus;
+
+  @IsInt()
+  @Min(15)
+  @IsOptional()
+  duration?: number;
 }
 
 export class CheckBookingDto {
   @IsString()
   @IsNotEmpty()
-  token: string; // Token pubblico a 8 caratteri
+  token: string;
 }

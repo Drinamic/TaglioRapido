@@ -14,7 +14,6 @@ export class SlotsService {
     private barberRepository: Repository<Barber>,
   ) {}
 
-  // Crea slot manuale
   async createSlot(barberId: string, createDto: CreateSlotDto) {
     const slot = this.slotRepository.create({
       barberId,
@@ -24,11 +23,9 @@ export class SlotsService {
     return this.slotRepository.save(slot);
   }
 
-  // Genera slot automatici per una giornata
   async generateSlots(barberId: string, generateDto: GenerateSlotsDto) {
     const { date } = generateDto;
 
-    // Verifica che il barbiere esista
     const barber = await this.barberRepository.findOne({
       where: { id: barberId },
     });
@@ -37,17 +34,14 @@ export class SlotsService {
       throw new NotFoundException('Barbiere non trovato');
     }
 
-    // Verifica orari settimanali
     if (!barber.weeklyHours) {
       throw new BadRequestException('Orari settimanali non configurati');
     }
 
-    // Verifica se la data è in closedDates
     if (barber.closedDates.includes(date)) {
       throw new BadRequestException('Giorno chiuso');
     }
 
-    // Determina giorno della settimana (es: "monday")
     const dayOfWeek = this.getDayOfWeek(date);
     const dayHours = barber.weeklyHours[dayOfWeek];
 
@@ -55,10 +49,8 @@ export class SlotsService {
       throw new BadRequestException(`Orari non configurati per ${dayOfWeek}`);
     }
 
-    // Cancella slot esistenti per questa data
     await this.slotRepository.delete({ barberId, date });
 
-    // Genera slot
     const slots: Slot[] = [];
     const slotDuration = barber.defaultSlotDuration;
     const [openHour, openMinute] = dayHours.open.split(':').map(Number);
@@ -86,21 +78,28 @@ export class SlotsService {
     return this.slotRepository.save(slots);
   }
 
-  // Ottieni slot disponibili per una data (pubblica, no auth)
   async getAvailableSlots(barberId: string, date: string) {
-    return this.slotRepository.find({
+    const slots = await this.slotRepository.find({
       where: {
         barberId,
         date,
-        //available: true,
       },
       order: {
         startTime: 'ASC',
       },
     });
+
+    // Recupera slotDuration dal barbiere
+    const barber = await this.barberRepository.findOne({
+      where: { id: barberId },
+    });
+
+    return {
+      slots,
+      slotDuration: barber?.defaultSlotDuration || 30,
+    };
   }
 
-  // Ottieni tutti gli slot di un barbiere (auth richiesta)
   async getAllSlots(barberId: string, date?: string) {
     const where: any = { barberId };
     if (date) {
@@ -117,7 +116,6 @@ export class SlotsService {
     });
   }
 
-  // Aggiorna disponibilità slot
   async updateSlot(slotId: string, updateDto: UpdateSlotDto) {
     const slot = await this.slotRepository.findOne({
       where: { id: slotId },
@@ -134,14 +132,12 @@ export class SlotsService {
     return this.slotRepository.save(slot);
   }
 
-  // Utility: converti data in giorno settimana
   private getDayOfWeek(dateString: string): string {
     const date = new Date(dateString);
     const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
     return days[date.getDay()];
   }
 
-  // Utility: converti minuti in formato HH:MM
   private minutesToTime(minutes: number): string {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;

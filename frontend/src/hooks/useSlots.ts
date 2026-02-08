@@ -3,6 +3,7 @@ import { slotsApi, Slot } from '@/api/slots';
 
 export const useSlots = (barberId: string, date: string) => {
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [slotDuration, setSlotDuration] = useState<number>(30);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -11,7 +12,15 @@ export const useSlots = (barberId: string, date: string) => {
     setError(null);
     try {
       const data = await slotsApi.getAvailableSlots(barberId, date);
-      setSlots(Array.isArray(data) ? data : []);
+
+      // Gestisce sia formato nuovo {slots, slotDuration} che vecchio (array diretto)
+      if (Array.isArray(data)) {
+        setSlots(data);
+        setSlotDuration(30);
+      } else {
+        setSlots(Array.isArray(data.slots) ? data.slots : []);
+        setSlotDuration(data.slotDuration || 30);
+      }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Errore nel caricamento degli slot');
       setSlots([]);
@@ -28,6 +37,7 @@ export const useSlots = (barberId: string, date: string) => {
 
   return {
     slots,
+    slotDuration,
     isLoading,
     error,
     refetch: fetchSlots,

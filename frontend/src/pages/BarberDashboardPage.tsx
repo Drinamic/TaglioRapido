@@ -8,6 +8,8 @@ export const BarberDashboardPage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<BookingStatus | 'ALL'>(BookingStatus.PENDING);
   const [selectedDate, setSelectedDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [confirmingBookingId, setConfirmingBookingId] = useState<string | null>(null);
+  const [selectedDuration, setSelectedDuration] = useState<number>(30);
 
   useEffect(() => {
     fetchBookings();
@@ -36,11 +38,27 @@ export const BarberDashboardPage = () => {
     }
   };
 
-  const handleUpdateStatus = async (bookingId: string, status: BookingStatus) => {
+  const handleConfirmClick = (bookingId: string) => {
+    setConfirmingBookingId(bookingId);
+    setSelectedDuration(30);
+  };
+
+  const handleConfirmBooking = async (bookingId: string) => {
     try {
-      await bookingsApi.updateBookingStatus(bookingId, status);
+      await bookingsApi.updateBookingStatus(bookingId, BookingStatus.CONFIRMED, selectedDuration);
+      setConfirmingBookingId(null);
       fetchBookings();
-      alert(`Prenotazione ${status.toLowerCase()}`);
+      alert('Prenotazione confermata');
+    } catch (error: any) {
+      alert(error.response?.data?.message || 'Errore aggiornamento');
+    }
+  };
+
+  const handleDeclineBooking = async (bookingId: string) => {
+    try {
+      await bookingsApi.updateBookingStatus(bookingId, BookingStatus.DECLINED);
+      fetchBookings();
+      alert('Prenotazione rifiutata');
     } catch (error: any) {
       alert(error.response?.data?.message || 'Errore aggiornamento');
     }
@@ -60,7 +78,6 @@ export const BarberDashboardPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
-        {/* Header migliorato */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div>
@@ -165,7 +182,7 @@ export const BarberDashboardPage = () => {
           ) : bookings.length === 0 ? (
             <div className="p-16 text-center">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-                <span className="text-4xl">📭</span>
+                <span className="text-4xl">🔭</span>
               </div>
               <p className="text-gray-600 font-medium text-lg">Nessuna prenotazione</p>
               <p className="text-gray-500 text-sm mt-2">
@@ -214,24 +231,58 @@ export const BarberDashboardPage = () => {
 
                     {booking.status === BookingStatus.PENDING && (
                       <div className="flex flex-col gap-2">
-                        <button
-                          onClick={() => handleUpdateStatus(booking.id, BookingStatus.CONFIRMED)}
-                          className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg transform hover:scale-105"
-                        >
-                          <span className="flex items-center">
-                            <span className="mr-2">✓</span>
-                            Conferma
-                          </span>
-                        </button>
-                        <button
-                          onClick={() => handleUpdateStatus(booking.id, BookingStatus.DECLINED)}
-                          className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg transform hover:scale-105"
-                        >
-                          <span className="flex items-center">
-                            <span className="mr-2">✕</span>
-                            Rifiuta
-                          </span>
-                        </button>
+                        {confirmingBookingId === booking.id ? (
+                          <div className="bg-blue-50 p-4 rounded-xl border-2 border-primary-200">
+                            <p className="text-sm font-semibold text-gray-700 mb-2">Durata taglio:</p>
+                            <select
+                              value={selectedDuration}
+                              onChange={(e) => setSelectedDuration(Number(e.target.value))}
+                              className="w-full px-3 py-2 border-2 border-gray-200 rounded-lg mb-3 focus:ring-2 focus:ring-primary-500"
+                            >
+                              <option value={15}>15 min</option>
+                              <option value={30}>30 min</option>
+                              <option value={45}>45 min</option>
+                              <option value={60}>1 ora</option>
+                              <option value={90}>1h 30min</option>
+                              <option value={120}>2 ore</option>
+                            </select>
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => handleConfirmBooking(booking.id)}
+                                className="flex-1 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold"
+                              >
+                                ✓ OK
+                              </button>
+                              <button
+                                onClick={() => setConfirmingBookingId(null)}
+                                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-bold"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => handleConfirmClick(booking.id)}
+                              className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg transform hover:scale-105"
+                            >
+                              <span className="flex items-center">
+                                <span className="mr-2">✓</span>
+                                Conferma
+                              </span>
+                            </button>
+                            <button
+                              onClick={() => handleDeclineBooking(booking.id)}
+                              className="bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold transition-all shadow-md hover:shadow-lg transform hover:scale-105"
+                            >
+                              <span className="flex items-center">
+                                <span className="mr-2">✕</span>
+                                Rifiuta
+                              </span>
+                            </button>
+                          </>
+                        )}
                       </div>
                     )}
                   </div>

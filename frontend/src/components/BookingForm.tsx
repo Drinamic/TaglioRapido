@@ -25,7 +25,7 @@ export const BookingForm = ({ selectedSlot, onSubmit, isLoading }: BookingFormPr
     <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
       <div className="flex items-center justify-center mb-6">
         <div className="p-3 bg-primary-100 rounded-full">
-          <span className="text-3xl">✏️</span>
+          <span className="text-3xl">✂️</span>
         </div>
       </div>
 

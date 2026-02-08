@@ -10,11 +10,10 @@ import {
 } from 'typeorm';
 import { Slot } from '../slots/slot.entity';
 
-// Stati possibili della prenotazione
 export enum BookingStatus {
-  PENDING = 'PENDING',       // In attesa conferma barbiere
-  CONFIRMED = 'CONFIRMED',   // Confermata dal barbiere → trigger WhatsApp
-  DECLINED = 'DECLINED',     // Rifiutata dal barbiere
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
+  DECLINED = 'DECLINED',
 }
 
 @Entity('bookings')
@@ -25,20 +24,15 @@ export class Booking {
   @Column({ type: 'uuid' })
   slotId: string;
 
-  // Nome del cliente (no login richiesto)
   @Column({ type: 'varchar', length: 100 })
   clientName: string;
 
-  // Telefono del cliente (formato: +39...)
   @Column({ type: 'varchar', length: 20 })
   clientPhone: string;
 
-  // Token pubblico per verificare stato prenotazione
-  // Generato automaticamente, condiviso con cliente
   @Column({ type: 'varchar', length: 8, unique: true })
   token: string;
 
-  // Stato della prenotazione
   @Column({
     type: 'enum',
     enum: BookingStatus,
@@ -46,13 +40,15 @@ export class Booking {
   })
   status: BookingStatus;
 
-  // Timestamp conferma/rifiuto
   @Column({ type: 'timestamp', nullable: true })
   confirmedAt: Date;
 
-  // Note opzionali del cliente
   @Column({ type: 'text', nullable: true })
   notes: string;
+
+  // Durata effettiva in minuti (impostata dal barbiere alla conferma)
+  @Column({ type: 'int', nullable: true })
+  duration: number;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -60,7 +56,6 @@ export class Booking {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  // Relazione uno-a-uno con Slot
   @OneToOne(() => Slot, (slot) => slot.booking, {
     onDelete: 'CASCADE',
   })

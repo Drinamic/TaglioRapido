@@ -15,6 +15,7 @@ export interface Booking {
   status: BookingStatus;
   confirmedAt?: string;
   notes?: string;
+  duration?: number;
   createdAt: string;
   updatedAt: string;
   slot?: {
@@ -29,6 +30,7 @@ export interface CreateBookingRequest {
   clientName: string;
   clientPhone: string;
   notes?: string;
+  duration?: number;
 }
 
 export interface CreateBookingResponse {
@@ -51,19 +53,16 @@ export interface CheckBookingResponse {
 }
 
 export const bookingsApi = {
-  // Crea prenotazione (pubblica, no auth)
   createBooking: async (request: CreateBookingRequest): Promise<CreateBookingResponse> => {
     const { data } = await apiClient.post<CreateBookingResponse>('/bookings', request);
     return data;
   },
 
-  // Verifica stato prenotazione tramite token (pubblica)
   checkBookingStatus: async (token: string): Promise<CheckBookingResponse> => {
     const { data } = await apiClient.get<CheckBookingResponse>(`/bookings/check/${token}`);
     return data;
   },
 
-  // Ottieni prenotazioni barbiere (auth)
   getBarberBookings: async (status?: BookingStatus): Promise<Booking[]> => {
     const { data } = await apiClient.get<Booking[]>('/bookings', {
       params: status ? { status } : {},
@@ -71,9 +70,11 @@ export const bookingsApi = {
     return data;
   },
 
-  // Aggiorna stato prenotazione (auth)
-  updateBookingStatus: async (bookingId: string, status: BookingStatus) => {
-    const { data } = await apiClient.patch(`/bookings/${bookingId}/status`, { status });
+  updateBookingStatus: async (bookingId: string, status: BookingStatus, duration?: number) => {
+    const { data } = await apiClient.patch(`/bookings/${bookingId}/status`, {
+      status,
+      ...(duration && { duration })
+    });
     return data;
   },
 };
