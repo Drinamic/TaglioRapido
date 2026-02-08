@@ -11,9 +11,10 @@ export const useSlots = (barberId: string, date: string) => {
     setError(null);
     try {
       const data = await slotsApi.getAvailableSlots(barberId, date);
-      setSlots(data);
+      setSlots(Array.isArray(data) ? data : []);
     } catch (err: any) {
       setError(err.response?.data?.message || 'Errore nel caricamento degli slot');
+      setSlots([]);
     } finally {
       setIsLoading(false);
     }

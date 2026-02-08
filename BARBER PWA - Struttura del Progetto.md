@@ -1,7 +1,10 @@
 /barber-pwa
  ├── docker-compose.yml
+ ├── docker-compose.dev.yml
  ├── nginx/
  │    └── nginx.conf
+ ├── env
+ ├── gitignore
  ├── backend/
  │    ├── Dockerfile
  │    ├── package.json
@@ -33,18 +36,33 @@
  │              └── database.module.ts
  └── frontend/
       ├── Dockerfile
-      ├── package.json
+			├── Dockerfile.dev
+			├── package.json
+      ├── package-lock.json
       ├── tsconfig.json
       ├── vite.config.ts
+			├── Postcss.config.js
+			├── tsconfig.node.json
+			├── gitignore
+			├── dockerignore
       ├── public/
+			│    ├── index.html
       │    ├── manifest.json
-      │    └── icons/
-      │         ├── icon-192x192.png
-      │         └── icon-512x512.png
+			│    ├── favicon.ico
+			│    ├── robots.txt
+			│    ├── icon-192x192.png
+			│    ├── icon-512x512.png
       └── src/
            ├── main.tsx
            ├── App.tsx
+					 ├── App.css
            ├── service-worker.ts
+					 ├── index.tsx
+					 ├── index.css
+					 ├── react-app-env.d.ts
+					 ├── reportWebVitals.ts
+					 ├── setupTests.ts
+					 ├── vite-env.d.ts
            ├── api/
            │    ├── client.ts
            │    ├── auth.ts
