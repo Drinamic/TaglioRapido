@@ -108,8 +108,8 @@ export const BarberDashboardPage = () => {
               className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold px-8 py-3 rounded-xl transition-all shadow-lg hover:shadow-xl transform hover:scale-102"
             >
               <span className="flex items-center">
-                <span className="mr-2">✨</span>
-                Genera Slot
+                <span>✨</span>
+                New Slot
               </span>
             </button>
           </div>
