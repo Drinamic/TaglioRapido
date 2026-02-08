@@ -6,35 +6,33 @@ services:
     container_name: barber-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: barber_pwa
-      POSTGRES_USER: barber_user
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: ${DATABASE_USER}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
       - barber-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U barber_user -d barber_pwa"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER} -d ${DATABASE_NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: drinamic/taglio-rapido-backend:latest
     container_name: barber-backend
     restart: unless-stopped
     environment:
-      NODE_ENV: production
-      PORT: 3000
-      DATABASE_HOST: postgres
-      DATABASE_PORT: 5432
-      DATABASE_NAME: barber_pwa
-      DATABASE_USER: barber_user
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      NODE_ENV: ${NODE_ENV}
+      PORT: ${PORT}
+      DATABASE_HOST: ${DATABASE_HOST}
+      DATABASE_PORT: ${DATABASE_PORT}
+      DATABASE_NAME: ${DATABASE_NAME}
+      DATABASE_USER: ${DATABASE_USER}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRATION: 7d
+      JWT_EXPIRATION: ${JWT_EXPIRATION}
     depends_on:
       postgres:
         condition: service_healthy
@@ -43,11 +41,11 @@ services:
     command: npm run start:prod
 
   frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
+    image: drinamic/taglio-rapido-frontend:latest
     container_name: barber-frontend
     restart: unless-stopped
+    environment:
+      VITE_API_URL: ${VITE_API_URL}
     networks:
       - barber-network
 

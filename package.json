@@ -1,0 +1,12 @@
+{
+  "name": "TaglioRapido",
+  "version": "1.0.0",
+  "scripts": {
+    "patch:backend": "cd backend && npm version patch && cd .. && sh build-and-push.sh backend",
+    "minor:backend": "cd backend && npm version minor && cd .. && sh build-and-push.sh backend",
+    "major:backend": "cd backend && npm version major && cd .. && sh build-and-push.sh backend",
+    "patch:frontend": "cd frontend && npm version patch && cd .. && sh build-and-push.sh frontend",
+    "minor:frontend": "cd frontend && npm version minor && cd .. && sh build-and-push.sh frontend",
+    "major:frontend": "cd frontend && npm version major && cd .. && sh build-and-push.sh frontend"
+  }
+}
