@@ -87,9 +87,9 @@ export const BarberSettingsPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="mb-8">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-2">
+      <div className="container mx-auto px-4 py-6 md:py-8 max-w-4xl">
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">
             Impostazioni Profilo
           </h1>
           <p className="text-gray-600">
@@ -98,7 +98,7 @@ export const BarberSettingsPage = () => {
         </div>
 
         {error && (
-          <div className="mb-6 bg-red-50 border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-r-xl">
+          <div className="mb-6 bg-red-50 border-l-4 border-red-500 text-red-700 px-4 md:px-6 py-4 rounded-r-xl">
             <div className="flex items-center">
               <span className="text-2xl mr-3">⚠️</span>
               <p className="font-medium">{error}</p>
@@ -107,7 +107,7 @@ export const BarberSettingsPage = () => {
         )}
 
         {success && (
-          <div className="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 px-6 py-4 rounded-r-xl">
+          <div className="mb-6 bg-green-50 border-l-4 border-green-500 text-green-700 px-4 md:px-6 py-4 rounded-r-xl">
             <div className="flex items-center">
               <span className="text-2xl mr-3">✅</span>
               <p className="font-medium">Impostazioni salvate con successo!</p>
@@ -116,17 +116,17 @@ export const BarberSettingsPage = () => {
         )}
 
         {/* Durata Slot */}
-        <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 mb-6">
+        <div className="bg-white p-4 md:p-6 rounded-2xl shadow-xl border border-gray-100 mb-6">
           <div className="flex items-center mb-4">
-            <span className="text-3xl mr-3">⏱️</span>
-            <h2 className="text-2xl font-bold text-gray-800">Durata Appuntamento</h2>
+            <span className="text-2xl md:text-3xl mr-3">⏱️</span>
+            <h2 className="text-xl md:text-2xl font-bold text-gray-800">Durata Slot</h2>
           </div>
-          <div className="flex items-center gap-4">
-            <label className="text-gray-700 font-medium">Minuti per appuntamento:</label>
+          <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4">
+            <label className="text-gray-700 font-medium">Minuti per slot:</label>
             <select
               value={slotDuration}
               onChange={(e) => setSlotDuration(Number(e.target.value))}
-              className="px-4 py-2 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="w-full md:w-auto px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             >
               <option value={15}>15 minuti</option>
               <option value={20}>20 minuti</option>
@@ -138,13 +138,13 @@ export const BarberSettingsPage = () => {
         </div>
 
         {/* Orari Settimanali */}
-        <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100 mb-6">
-          <div className="flex items-center mb-6">
-            <span className="text-3xl mr-3">📅</span>
-            <h2 className="text-2xl font-bold text-gray-800">Orari Settimanali</h2>
+        <div className="bg-white p-4 md:p-6 rounded-2xl shadow-xl border border-gray-100 mb-6">
+          <div className="flex items-center mb-4 md:mb-6">
+            <span className="text-2xl md:text-3xl mr-3">📅</span>
+            <h2 className="text-xl md:text-2xl font-bold text-gray-800">Orari Settimanali</h2>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 md:space-y-4">
             {DAYS.map(({ key, label }) => {
               const isOpen = !!weeklyHours[key];
               const hours = weeklyHours[key] || { open: '09:00', close: '18:00' };
@@ -158,11 +158,12 @@ export const BarberSettingsPage = () => {
                       : 'bg-gray-50 border-gray-200'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    {/* Toggle e giorno */}
                     <div className="flex items-center gap-3">
                       <button
                         onClick={() => handleDayToggle(key)}
-                        className={`w-12 h-6 rounded-full transition-all ${
+                        className={`w-12 h-6 rounded-full transition-all flex-shrink-0 ${
                           isOpen ? 'bg-primary-600' : 'bg-gray-300'
                         }`}
                       >
@@ -172,13 +173,14 @@ export const BarberSettingsPage = () => {
                           }`}
                         />
                       </button>
-                      <span className="font-bold text-gray-800 w-28">{label}</span>
+                      <span className="font-bold text-gray-800 min-w-[90px]">{label}</span>
                     </div>
 
+                    {/* Orari */}
                     {isOpen ? (
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-2">
-                          <label className="text-sm text-gray-600">Apertura:</label>
+                      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 flex-1 md:flex-initial">
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-semibold text-gray-600 uppercase">Apertura</label>
                           <input
                             type="time"
                             value={hours.open}
@@ -186,8 +188,8 @@ export const BarberSettingsPage = () => {
                             className="px-3 py-2 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                           />
                         </div>
-                        <div className="flex items-center gap-2">
-                          <label className="text-sm text-gray-600">Chiusura:</label>
+                        <div className="flex flex-col gap-1.5">
+                          <label className="text-xs font-semibold text-gray-600 uppercase">Chiusura</label>
                           <input
                             type="time"
                             value={hours.close}
@@ -211,10 +213,10 @@ export const BarberSettingsPage = () => {
           <button
             onClick={handleSave}
             disabled={isSaving}
-            className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold px-8 py-4 rounded-xl transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-102"
+            className="w-full md:w-auto bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white font-bold px-8 py-4 rounded-xl transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-102"
           >
             {isSaving ? (
-              <span className="flex items-center">
+              <span className="flex items-center justify-center">
                 <svg className="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -222,7 +224,7 @@ export const BarberSettingsPage = () => {
                 Salvataggio...
               </span>
             ) : (
-              <span className="flex items-center">
+              <span className="flex items-center justify-center">
                 <span className="mr-2">💾</span>
                 Salva Impostazioni
               </span>
