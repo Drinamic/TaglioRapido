@@ -44,12 +44,12 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
         <button
           onClick={goToPrevWeek}
           disabled={!canGoPrev}
-          className={`p-2 rounded-lg ${canGoPrev ? 'bg-primary-500 text-white hover:bg-primary-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+          className={`p-2 md:p-3 rounded-lg flex-shrink-0 ${canGoPrev ? 'bg-primary-500 text-white hover:bg-primary-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
         >
           ←
         </button>
 
-        <div className="flex-1 grid grid-cols-7 gap-1 md:gap-2">
+        <div className="flex-1 grid grid-cols-7 gap-1">
           {days.map((day) => {
             const isSelected = format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
             const isToday = format(day, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
@@ -61,7 +61,7 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
                 onClick={() => !isDisabled && onSelectDate(day)}
                 disabled={isDisabled}
                 className={`
-                  p-2 md:p-3 rounded-lg md:rounded-xl text-center transition-all border-2 relative
+                  p-1.5 md:p-3 rounded-lg md:rounded-xl text-center transition-all border-2 relative
                   ${isSelected
                     ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white border-primary-600 shadow-lg scale-105'
                     : isDisabled
@@ -72,16 +72,16 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
                 `}
               >
                 {isToday && !isSelected && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-primary-500 rounded-full"></span>
+                  <span className="absolute top-0.5 right-0.5 md:top-1 md:right-1 w-1.5 h-1.5 md:w-2 md:h-2 bg-primary-500 rounded-full"></span>
                 )}
-                <div className={`text-xs font-semibold uppercase ${isSelected ? 'text-primary-100' : 'text-gray-500'}`}>
+                <div className={`text-[10px] md:text-xs font-semibold uppercase ${isSelected ? 'text-primary-100' : 'text-gray-500'}`}>
                   {format(day, 'EEE', { locale: it })}
                 </div>
-                <div className={`text-xl md:text-2xl font-bold mt-1 ${isSelected ? 'text-white' : 'text-gray-800'}`}>
+                <div className={`text-lg md:text-2xl font-bold ${isSelected ? 'text-white' : 'text-gray-800'}`}>
                   {format(day, 'd')}
                 </div>
                 {isToday && (
-                  <div className={`text-xs mt-1 font-medium ${isSelected ? 'text-primary-100' : 'text-primary-600'}`}>
+                  <div className={`text-[10px] md:text-xs mt-0.5 md:mt-1 font-medium ${isSelected ? 'text-primary-100' : 'text-primary-600'}`}>
                     Oggi
                   </div>
                 )}
@@ -93,7 +93,7 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
         <button
           onClick={goToNextWeek}
           disabled={!canGoNext}
-          className={`p-2 rounded-lg ${canGoNext ? 'bg-primary-500 text-white hover:bg-primary-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+          className={`p-2 md:p-3 rounded-lg flex-shrink-0 ${canGoNext ? 'bg-primary-500 text-white hover:bg-primary-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
         >
           →
         </button>
