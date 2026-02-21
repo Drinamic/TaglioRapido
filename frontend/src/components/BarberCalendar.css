@@ -6,11 +6,39 @@
   width: 100%;
 }
 
-/* Mobile date picker */
+/* ── Mobile: input date nativo ── */
 .calendar__mobile {
   display: block;
 }
 
+.calendar__mobile input[type="date"] {
+  display: block;
+  width: 100%;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-family: inherit;
+  color: var(--color-primary);
+  background: #fff;
+  border: 1.5px solid var(--color-border-dark);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  cursor: pointer;
+  /* ripristina il widget nativo che il reset potrebbe aver rimosso */
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  /* evita che il reset di index.css schiacci l'altezza */
+  height: auto;
+  min-height: 52px;
+  line-height: normal;
+}
+
+.calendar__mobile input[type="date"]:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+}
+
+/* ── Desktop: griglia settimanale ── */
 .calendar__desktop {
   display: none;
 }
@@ -94,7 +122,6 @@
   transform: translateY(-2px);
 }
 
-/* Selected */
 .calendar__day--selected {
   background: linear-gradient(135deg, var(--color-primary) 0%, #2a2521 100%);
   border-color: var(--color-primary);
@@ -102,13 +129,11 @@
   transform: scale(1.06);
 }
 
-/* Today */
 .calendar__day--today {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 3px rgba(201, 168, 76, 0.12);
 }
 
-/* Disabled */
 .calendar__day--disabled {
   background: var(--color-surface-alt);
   border-color: var(--color-border);
@@ -116,7 +141,6 @@
   opacity: 0.45;
 }
 
-/* Today dot */
 .calendar__today-dot {
   position: absolute;
   top: 7px;
@@ -127,7 +151,6 @@
   border-radius: 50%;
 }
 
-/* Day name (Mon, Tue…) */
 .calendar__day-name {
   font-size: 10px;
   font-weight: 700;
@@ -143,7 +166,6 @@
   color: var(--color-muted);
 }
 
-/* Day number */
 .calendar__day-number {
   font-family: var(--font-display);
   font-size: 22px;
@@ -159,7 +181,6 @@
   color: var(--color-primary);
 }
 
-/* "oggi" label */
 .calendar__today-label {
   font-size: 10px;
   font-weight: 600;

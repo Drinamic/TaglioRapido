@@ -37,6 +37,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
 	const url = new URL(e.request.url);
 
+	// Gestione API: network-first, fallback cache
 	if (url.pathname.includes('/api/')) {
 		e.respondWith(
 			fetch(e.request)
@@ -48,15 +49,42 @@ self.addEventListener('fetch', e => {
 				})
 				.catch(() => caches.match(e.request))
 		);
-	} else {
-		e.respondWith(
-			caches.match(e.request)
-				.then(cached => cached || fetch(e.request).then(response => {
-					if (response.status === 200) {
-						caches.open(CACHE).then(cache => cache.put(e.request, response.clone()));
-					}
-					return response;
-				}))
-		);
+		return;
 	}
+
+	// Gestione font Google: cache-first con CORS mode
+	if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+		e.respondWith(
+			caches.open('google-fonts').then(cache =>
+				cache.match(e.request).then(cached => {
+					if (cached) return cached;
+					return fetch(e.request, { mode: 'cors', credentials: 'omit' })
+						.then(response => {
+							if (response.status === 200) {
+								cache.put(e.request, response.clone());
+							}
+							return response;
+						})
+						.catch(() => cached); // se offline, restituisce undefined (font non critico)
+				})
+			)
+		);
+		return;
+	}
+
+	// Tutto il resto di origine esterna: lascia passare senza intercettare
+	if (url.origin !== self.location.origin) {
+		return;
+	}
+
+	// Risorse locali: cache-first, fallback network
+	e.respondWith(
+		caches.match(e.request)
+			.then(cached => cached || fetch(e.request).then(response => {
+				if (response.status === 200) {
+					caches.open(CACHE).then(cache => cache.put(e.request, response.clone()));
+				}
+				return response;
+			}))
+	);
 });
