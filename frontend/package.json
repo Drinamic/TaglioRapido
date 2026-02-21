@@ -1,6 +1,6 @@
 {
   "name": "barber-pwa-frontend",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Frontend PWA per prenotazioni barbiere",
   "type": "module",
   "scripts": {
