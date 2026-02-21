@@ -5,6 +5,7 @@
  │    └── nginx.conf
  ├── env
  ├── gitignore
+ ├── BARBER PWA - Struttura del Progetto.md
  ├── backend/
  │    ├── Dockerfile
  │    ├── package.json
