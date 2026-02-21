@@ -7,6 +7,7 @@ import { useSlots } from '@/hooks/useSlots';
 import { BarberCalendar } from '@/components/BarberCalendar';
 import { SlotList } from '@/components/SlotList';
 import { BookingForm } from '@/components/BookingForm';
+import './BookingPage.css';
 
 export const BookingPage = () => {
   const navigate = useNavigate();
@@ -50,50 +51,58 @@ export const BookingPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100">
-      <div className="container mx-auto px-4 py-12 max-w-4xl">
-        <div className="text-center mb-12">
-          <div className="inline-block p-4 bg-white rounded-full shadow-lg mb-4">
-            <span className="text-6xl">💈</span>
-          </div>
-          <h1 className="text-5xl font-extrabold text-gray-900 mb-3 tracking-tight">
-            Prenota il tuo taglio
-          </h1>
-          <p className="text-xl text-gray-600">
-            Scegli data e orario che preferisci. È facile e veloce!
+    <div className="booking-page">
+      {/* Background decoration */}
+      <div className="booking-page__bg-pattern" aria-hidden="true" />
+
+      <div className="booking-page__container">
+        {/* Hero */}
+        <div className="booking-page__hero">
+          <div className="booking-page__hero-icon">✂️</div>
+          <h1 className="booking-page__title">Prenota il tuo taglio</h1>
+          <p className="booking-page__subtitle">
+            Scegli data e orario che preferisci. È facile e veloce.
           </p>
-          <Link
-            to="/booking/check"
-            className="inline-flex items-center gap-2 mt-4 text-primary-600 hover:text-primary-700 font-semibold transition-colors"
-          >
+          <Link to="/booking/check" className="booking-page__check-link">
             <span>🔍</span>
             Verifica stato prenotazione
           </Link>
         </div>
 
         {error && (
-          <div className="mb-8 bg-red-50 border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-r-lg shadow-md">
-            <div className="flex items-center">
-              <span className="text-2xl mr-3">⚠️</span>
-              <p className="font-medium">{error}</p>
-            </div>
+          <div className="alert alert--error animate-fade-in">
+            <span className="alert__icon">⚠️</span>
+            <p>{error}</p>
           </div>
         )}
 
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+        <div className="booking-page__content">
+          {/* Calendar Card */}
+          <div className="card booking-page__card">
+            <div className="section-header">
+              <div className="section-header__icon">📅</div>
+              <div>
+                <div className="section-header__title">Scegli la data</div>
+                <div className="section-header__subtitle">Seleziona un giorno disponibile</div>
+              </div>
+            </div>
             <BarberCalendar
               selectedDate={selectedDate}
               onSelectDate={handleDateChange}
             />
           </div>
 
-          <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-bold text-gray-800">
-                Orari disponibili
-              </h3>
-              <span className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+          {/* Slots Card */}
+          <div className="card booking-page__card">
+            <div className="booking-page__slots-header">
+              <div className="section-header" style={{ marginBottom: 0 }}>
+                <div className="section-header__icon">🕐</div>
+                <div>
+                  <div className="section-header__title">Orari disponibili</div>
+                  <div className="section-header__subtitle">Scegli il tuo slot preferito</div>
+                </div>
+              </div>
+              <span className="booking-page__date-chip">
                 {format(selectedDate, 'dd/MM/yyyy')}
               </span>
             </div>
@@ -107,20 +116,20 @@ export const BookingPage = () => {
         </div>
       </div>
 
-      {/* Modale form prenotazione */}
+      {/* Booking Form Modal */}
       {selectedSlot && (
         <>
           <div
-            className="fixed inset-0 bg-black bg-opacity-50 z-40 animate-fade-in"
+            className="booking-page__overlay animate-fade-in"
             onClick={() => setSelectedSlot(null)}
           />
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
-            <div className="pointer-events-auto max-w-lg w-full animate-slide-up">
+          <div className="booking-page__modal-wrap">
+            <div className="booking-page__modal animate-slide-up">
               <button
                 onClick={() => setSelectedSlot(null)}
-                className="ml-auto mb-2 flex items-center justify-center w-10 h-10 bg-white rounded-full shadow-lg hover:bg-gray-100 transition-colors"
+                className="booking-page__modal-close"
               >
-                <span className="text-xl">✕</span>
+                ✕
               </button>
               <BookingForm
                 selectedSlot={selectedSlot}

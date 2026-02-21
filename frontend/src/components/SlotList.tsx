@@ -1,5 +1,6 @@
 import { Slot } from '@/api/slots';
 import { SlotItem } from './SlotItem';
+import './SlotList.css';
 
 interface SlotListProps {
   slots: Slot[];
@@ -11,24 +12,25 @@ interface SlotListProps {
 export const SlotList = ({ slots, onSelectSlot, selectedSlot, isLoading }: SlotListProps) => {
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center py-12">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
+      <div className="slot-list slot-list--loading">
+        <div className="spinner" />
+        <p className="slot-list__loading-text">Caricamento orari...</p>
       </div>
     );
   }
 
   if (slots.length === 0) {
     return (
-      <div className="text-center py-12">
-        <p className="text-gray-500 text-lg">
-          Nessuno slot disponibile per questa data
-        </p>
+      <div className="slot-list slot-list--empty">
+        <span className="slot-list__empty-icon">🗓️</span>
+        <p className="slot-list__empty-text">Nessuno slot disponibile per questa data</p>
+        <p className="slot-list__empty-hint">Prova a selezionare un altro giorno</p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+    <div className="slot-list__grid">
       {slots.map((slot) => (
         <SlotItem
           key={slot.id}

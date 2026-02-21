@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '@/hooks/useAuth';
 import { useState } from 'react';
+import './Navbar.css';
 
 export const Navbar = () => {
   const { isAuthenticated, user, logout } = useAuthStore();
@@ -14,116 +15,95 @@ export const Navbar = () => {
   };
 
   return (
-    <nav className="bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white shadow-2xl border-b border-gray-700">
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo cliccabile */}
-          <Link to="/" className="flex items-center justify-center w-12 h-12 bg-gradient-to-br from-primary-400 to-primary-600 rounded-xl shadow-lg hover:scale-110 transition-transform">
-            <span className="text-2xl">💈</span>
-          </Link>
+    <nav className="navbar">
+      <div className="navbar__inner">
 
-          {/* Spazio vuoto centrale */}
-          <div className="flex-1"></div>
+        {/* Logo */}
+        <Link to="/" className="navbar__logo">
+          <span className="navbar__logo-icon">💈</span>
+          <span className="navbar__logo-name">Barber<span>Pro</span></span>
+        </Link>
 
-          {/* Menu destra */}
-          <div className="flex items-center gap-2">
-            {isAuthenticated ? (
-              <>
-                {/* Mobile: solo iniziale cliccabile */}
-                <button
-                  onClick={() => setShowMenu(!showMenu)}
-                  className="md:hidden flex items-center justify-center w-10 h-10 bg-primary-500 rounded-full"
-                >
-                  <span className="text-sm font-bold">
-                    {user?.name.charAt(0).toUpperCase()}
-                  </span>
-                </button>
+        <div className="navbar__spacer" />
 
-                {/* Desktop: tutte le icone */}
-                <div className="hidden md:flex items-center gap-2">
-                  <div className="flex items-center justify-center w-10 h-10 bg-primary-500 rounded-full">
-                    <span className="text-sm font-bold">
-                      {user?.name.charAt(0).toUpperCase()}
-                    </span>
-                  </div>
-                  <Link
-                    to="/barber/dashboard"
-                    className="flex items-center justify-center w-10 h-10 rounded-lg hover:bg-gray-800 transition-colors"
-                    title="Dashboard"
-                  >
-                    <span className="text-xl">📊</span>
-                  </Link>
-                  <Link
-                    to="/barber/settings"
-                    className="flex items-center justify-center w-10 h-10 rounded-lg hover:bg-gray-800 transition-colors"
-                    title="Impostazioni"
-                  >
-                    <span className="text-xl">⚙️</span>
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 rounded-lg transition-all"
-                    title="Logout"
-                  >
-                    <span className="text-xl">🚪</span>
-                  </button>
-                </div>
-              </>
-            ) : (
-              <Link
-                to="/barber/login"
-                className="flex items-center justify-center w-10 h-10 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 rounded-lg transition-all"
+        {/* Right menu */}
+        <div className="navbar__actions">
+          {isAuthenticated ? (
+            <>
+              {/* Mobile: avatar toggle */}
+              <button
+                onClick={() => setShowMenu(!showMenu)}
+                className="navbar__avatar navbar__mobile-toggle"
+                aria-label="Menu"
               >
-                <span className="text-xl">🔑</span>
-              </Link>
-            )}
-          </div>
+                {user?.name.charAt(0).toUpperCase()}
+              </button>
+
+              {/* Desktop: icon links */}
+              <div className="navbar__desktop-links">
+                <div className="navbar__avatar">
+                  {user?.name.charAt(0).toUpperCase()}
+                </div>
+                <Link to="/barber/dashboard" className="navbar__icon-btn" title="Dashboard">
+                  <span>📊</span>
+                </Link>
+                <Link to="/barber/settings" className="navbar__icon-btn" title="Impostazioni">
+                  <span>⚙️</span>
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="navbar__icon-btn navbar__icon-btn--danger"
+                  title="Logout"
+                >
+                  <span>🚪</span>
+                </button>
+              </div>
+            </>
+          ) : (
+            <Link to="/barber/login" className="navbar__icon-btn navbar__icon-btn--accent" title="Login barbiere">
+              <span>🔑</span>
+            </Link>
+          )}
         </div>
       </div>
 
-      {/* Menu mobile dropdown */}
+      {/* Mobile dropdown */}
       {showMenu && isAuthenticated && (
         <>
           <div
-            className="md:hidden fixed inset-0 bg-black bg-opacity-50 z-40"
+            className="navbar__overlay"
             onClick={() => setShowMenu(false)}
           />
-          <div className="md:hidden absolute right-4 top-20 bg-gray-800 rounded-xl shadow-2xl border border-gray-700 z-50 overflow-hidden">
-            <div className="p-4 border-b border-gray-700">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center justify-center w-10 h-10 bg-primary-500 rounded-full">
-                  <span className="text-sm font-bold">
-                    {user?.name.charAt(0).toUpperCase()}
-                  </span>
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-white">{user?.name}</p>
-                  <p className="text-xs text-gray-400">Barbiere</p>
-                </div>
+          <div className="navbar__dropdown">
+            <div className="navbar__dropdown-header">
+              <div className="navbar__avatar">{user?.name.charAt(0).toUpperCase()}</div>
+              <div>
+                <p className="navbar__dropdown-name">{user?.name}</p>
+                <p className="navbar__dropdown-role">Barbiere</p>
               </div>
             </div>
             <Link
               to="/barber/dashboard"
               onClick={() => setShowMenu(false)}
-              className="flex items-center gap-3 px-4 py-3 hover:bg-gray-700 transition-colors"
+              className="navbar__dropdown-item"
             >
-              <span className="text-xl">📊</span>
-              <span className="text-sm font-semibold">Dashboard</span>
+              <span>📊</span>
+              Dashboard
             </Link>
             <Link
               to="/barber/settings"
               onClick={() => setShowMenu(false)}
-              className="flex items-center gap-3 px-4 py-3 hover:bg-gray-700 transition-colors"
+              className="navbar__dropdown-item"
             >
-              <span className="text-xl">⚙️</span>
-              <span className="text-sm font-semibold">Impostazioni</span>
+              <span>⚙️</span>
+              Impostazioni
             </Link>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-red-600 transition-colors text-left"
+              className="navbar__dropdown-item navbar__dropdown-item--danger"
             >
-              <span className="text-xl">🚪</span>
-              <span className="text-sm font-semibold">Logout</span>
+              <span>🚪</span>
+              Logout
             </button>
           </div>
         </>

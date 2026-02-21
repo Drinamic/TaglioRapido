@@ -1,0 +1,67 @@
+/* ==============================
+   SlotList
+   ============================== */
+
+/* Grid layout */
+.slot-list__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .slot-list__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .slot-list__grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Loading state */
+.slot-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.slot-list--loading {
+  padding: 48px 24px;
+}
+
+.slot-list__loading-text {
+  font-size: 14px;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+/* Empty state */
+.slot-list--empty {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.slot-list__empty-icon {
+  font-size: 36px;
+  display: block;
+  opacity: 0.35;
+  margin-bottom: 4px;
+}
+
+.slot-list__empty-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary);
+  margin: 0 0 6px;
+}
+
+.slot-list__empty-hint {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin: 0;
+}

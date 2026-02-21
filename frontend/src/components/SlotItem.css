@@ -1,0 +1,140 @@
+/* ==============================
+   SlotItem
+   ============================== */
+
+.slot-item {
+  position: relative;
+  width: 100%;
+  padding: 14px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border-dark);
+  background: #fff;
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Available (default hover) */
+.slot-item--available:hover {
+  border-color: var(--color-accent);
+  box-shadow: 0 6px 18px rgba(201, 168, 76, 0.18);
+  transform: translateY(-2px);
+}
+
+.slot-item--available:hover .slot-item__arrow {
+  opacity: 1;
+}
+
+/* Selected */
+.slot-item--selected {
+  background: linear-gradient(135deg, var(--color-primary) 0%, #2a2521 100%);
+  border-color: var(--color-primary);
+  box-shadow: 0 8px 22px rgba(26, 22, 18, 0.28);
+  transform: scale(1.04);
+}
+
+/* Booked / disabled */
+.slot-item--booked {
+  background: linear-gradient(135deg, #c0392b 0%, #96281b 100%);
+  border-color: #c0392b;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+/* Content layout */
+.slot-item__content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.slot-item__times {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+/* Start time */
+.slot-item__start {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.slot-item--selected .slot-item__start,
+.slot-item--booked .slot-item__start {
+  color: #fff;
+}
+
+.slot-item--available .slot-item__start {
+  color: var(--color-primary);
+}
+
+/* End time */
+.slot-item__end {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.slot-item--selected .slot-item__end,
+.slot-item--booked .slot-item__end {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.slot-item--available .slot-item__end {
+  color: var(--color-muted);
+}
+
+/* Status label */
+.slot-item__status {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.slot-item--available .slot-item__status {
+  color: var(--color-success);
+}
+
+.slot-item--selected .slot-item__status {
+  color: var(--color-accent);
+}
+
+.slot-item--booked .slot-item__status {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Indicator */
+.slot-item__indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Checkmark for selected */
+.slot-item__check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+/* Arrow for available (visible on hover only) */
+.slot-item__arrow {
+  font-size: 16px;
+  color: var(--color-accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}

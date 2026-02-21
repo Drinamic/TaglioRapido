@@ -7,6 +7,7 @@ import { BarberLoginPage } from './pages/BarberLoginPage';
 import { BarberDashboardPage } from './pages/BarberDashboardPage';
 import { BarberSettingsPage } from './pages/BarberSettingsPage';
 import { useAuthStore } from './hooks/useAuth';
+import './App.css';
 
 // Protected route per barbiere
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {

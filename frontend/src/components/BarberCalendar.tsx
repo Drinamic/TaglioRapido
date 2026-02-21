@@ -1,6 +1,7 @@
 import { format, addDays, startOfWeek, addWeeks } from 'date-fns';
 import { it } from 'date-fns/locale';
 import { useState } from 'react';
+import './BarberCalendar.css';
 
 interface BarberCalendarProps {
   selectedDate: Date;
@@ -40,69 +41,61 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
   };
 
   return (
-    <div>
-      <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
-        <span className="mr-2">📅</span>
-        Seleziona una data
-      </h3>
-
-      {/* Date picker per mobile */}
-      <div className="md:hidden mb-4">
+    <div className="calendar">
+      {/* Mobile: date input */}
+      <div className="calendar__mobile">
         <input
           type="date"
           value={format(selectedDate, 'yyyy-MM-dd')}
           min={format(today, 'yyyy-MM-dd')}
           max={maxDate ? format(maxDate, 'yyyy-MM-dd') : undefined}
           onChange={handleDatePickerChange}
-          className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-lg"
+          className="input"
         />
       </div>
 
-      {/* Calendario settimanale per tablet e desktop */}
-      <div className="hidden md:flex items-center gap-2">
+      {/* Desktop: weekly calendar */}
+      <div className="calendar__desktop">
         <button
           onClick={goToPrevWeek}
           disabled={!canGoPrev}
-          className={`p-3 rounded-lg flex-shrink-0 ${canGoPrev ? 'bg-primary-500 text-white hover:bg-primary-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+          className={`calendar__nav-btn ${!canGoPrev ? 'calendar__nav-btn--disabled' : ''}`}
+          aria-label="Settimana precedente"
         >
           ←
         </button>
 
-        <div className="flex-1 grid grid-cols-7 gap-1">
+        <div className="calendar__days">
           {days.map((day) => {
             const isSelected = format(day, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
             const isToday = format(day, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
-            const isDisabled = maxDate && day > maxDate;
+            const isDisabled = !!(maxDate && day > maxDate);
 
             return (
               <button
                 key={day.toISOString()}
                 onClick={() => !isDisabled && onSelectDate(day)}
                 disabled={isDisabled}
-                className={`
-                  p-3 rounded-xl text-center transition-all border-2 relative
-                  ${isSelected
-                    ? 'bg-gradient-to-br from-primary-500 to-primary-600 text-white border-primary-600 shadow-lg scale-105'
-                    : isDisabled
-                    ? 'bg-gray-100 border-gray-200 text-gray-300 cursor-not-allowed'
-                    : 'bg-white border-gray-200 hover:border-primary-300 hover:shadow-md'
-                  }
-                  ${isToday && !isSelected ? 'border-primary-300 ring-2 ring-primary-100' : ''}
-                `}
+                className={[
+                  'calendar__day',
+                  isSelected ? 'calendar__day--selected' : '',
+                  isDisabled ? 'calendar__day--disabled' : '',
+                  isToday && !isSelected ? 'calendar__day--today' : '',
+                ].filter(Boolean).join(' ')}
               >
                 {isToday && !isSelected && (
-                  <span className="absolute top-1 right-1 w-2 h-2 bg-primary-500 rounded-full"></span>
+                  <span className="calendar__today-dot" aria-hidden="true" />
                 )}
-                <div className={`text-xs font-semibold uppercase ${isSelected ? 'text-primary-100' : 'text-gray-500'}`}>
+                <span className="calendar__day-name">
                   {format(day, 'EEE', { locale: it })}
-                </div>
-                <div className={`text-2xl font-bold ${isSelected ? 'text-white' : 'text-gray-800'}`}>
+                </span>
+                <span className="calendar__day-number">
                   {format(day, 'd')}
-                </div>
+                </span>
                 {isToday && (
-                  <div className={`text-xs mt-1 font-medium ${isSelected ? 'text-primary-100' : 'text-primary-600'}`}>
-                    Oggi
-                  </div>
+                  <span className="calendar__today-label">
+                    oggi
+                  </span>
                 )}
               </button>
             );
@@ -112,7 +105,8 @@ export const BarberCalendar = ({ selectedDate, onSelectDate, maxDate }: BarberCa
         <button
           onClick={goToNextWeek}
           disabled={!canGoNext}
-          className={`p-3 rounded-lg flex-shrink-0 ${canGoNext ? 'bg-primary-500 text-white hover:bg-primary-600' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+          className={`calendar__nav-btn ${!canGoNext ? 'calendar__nav-btn--disabled' : ''}`}
+          aria-label="Settimana successiva"
         >
           →
         </button>
