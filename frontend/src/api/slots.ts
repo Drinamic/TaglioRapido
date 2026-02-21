@@ -40,6 +40,11 @@ export const slotsApi = {
     return data;
   },
 
+	generateSlotsForWeek: async (weekStart: string) => {
+		const { data } = await apiClient.post('/slots/generate/week', { weekStart });
+		return data;
+	},
+
   updateSlot: async (slotId: string, available: boolean) => {
     const { data } = await apiClient.patch(`/slots/${slotId}`, { available });
     return data;

@@ -48,6 +48,13 @@ export class SlotsController {
     return this.slotsService.getAllSlots(req.user.id, date);
   }
 
+	// POST /slots/generate/week - Genera slot per una settimana (auth)
+	@Post('generate/week')
+	@UseGuards(JwtAuthGuard)
+	async generateSlotsForWeek(@Request() req, @Body() body: { weekStart: string }) {
+		return this.slotsService.generateSlotsForWeek(body.weekStart, req.user.id);
+	}
+
   // PATCH /slots/:id - Aggiorna disponibilità slot (auth)
   @Patch(':id')
   @UseGuards(JwtAuthGuard)

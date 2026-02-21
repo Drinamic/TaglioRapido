@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { Slot } from './slot.entity';
 import { Barber } from '../barber/barber.entity';
 import { CreateSlotDto, UpdateSlotDto, GenerateSlotsDto } from './dto/slots.dto';
+import { format, addDays } from 'date-fns';
 
 @Injectable()
 export class SlotsService {
@@ -131,6 +132,20 @@ export class SlotsService {
 
     return this.slotRepository.save(slot);
   }
+
+	async generateSlotsForWeek(weekStart: string, barberId: string) {
+		const results = [];
+		for (let i = 0; i < 7; i++) {
+			const date = format(addDays(new Date(weekStart), i), 'yyyy-MM-dd');
+			try {
+				const result = await this.generateSlots(barberId, { date });
+				results.push({ date, slots: result });
+			} catch {
+				results.push({ date, skipped: true });
+			}
+		}
+		return results;
+	}
 
   private getDayOfWeek(dateString: string): string {
     const date = new Date(dateString);

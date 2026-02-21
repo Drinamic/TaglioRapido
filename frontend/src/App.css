@@ -137,6 +137,18 @@
   transform: translateY(-1px);
 }
 
+.btn--secondary {
+	background: linear-gradient(135deg, var(--color-surface-alt) 0%, var(--color-surface) 100%);
+	color: var(--color-primary);
+	box-shadow: var(--shadow-sm);
+	padding: 12px 24px;
+}
+
+.btn--secondary:hover {
+	box-shadow: var(--shadow-md);
+	transform: translateY(-1px);
+}
+
 .btn--dark {
   background: linear-gradient(135deg, #2a2521 0%, #1a1612 100%);
   color: #fff;

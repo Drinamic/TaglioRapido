@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { format } from 'date-fns';
+import { format, startOfWeek } from 'date-fns';
 import { bookingsApi, Booking, BookingStatus } from '@/api/bookings';
 import { slotsApi } from '@/api/slots';
 import './BarberDashboardPage.css';
@@ -38,6 +38,16 @@ export const BarberDashboardPage = () => {
       alert(error.response?.data?.message || 'Errore nella generazione slot');
     }
   };
+
+	const handleGenerateSlotsWeek = async () => {
+		const weekStart = format(startOfWeek(new Date(selectedDate), { weekStartsOn: 1 }), 'yyyy-MM-dd');
+		try {
+			await slotsApi.generateSlotsForWeek(weekStart);
+			alert(`Slot generati per la settimana dal ${weekStart}`);
+		} catch (error: any) {
+			alert(error.response?.data?.message || 'Errore nella generazione slot');
+		}
+	};
 
   const handleConfirmClick = (bookingId: string) => {
     setConfirmingBookingId(bookingId);
@@ -105,7 +115,7 @@ export const BarberDashboardPage = () => {
             <div className="section-header__icon">⚙️</div>
             <div>
               <div className="section-header__title">Genera Slot</div>
-              <div className="section-header__subtitle">Crea gli slot di disponibilità per una data</div>
+              <div className="section-header__subtitle">Crea gli slot di disponibilità per una data o una settimana</div>
             </div>
           </div>
           <div className="dashboard__slot-row">
@@ -118,10 +128,12 @@ export const BarberDashboardPage = () => {
                 className="input dashboard__date-input"
               />
             </div>
-            <button onClick={handleGenerateSlots} className="btn btn--primary dashboard__slot-btn">
-              <span>✨</span>
-              Genera Slot
-            </button>
+						<button onClick={handleGenerateSlots} className="btn btn--primary dashboard__slot-btn">
+							<span>✨</span> Genera Giorno
+						</button>
+						<button onClick={handleGenerateSlotsWeek} className="btn btn--secondary dashboard__slot-btn">
+							<span>📅</span> Genera Settimana
+						</button>
           </div>
         </div>
 
@@ -193,8 +205,10 @@ export const BarberDashboardPage = () => {
                         <span>{booking.clientPhone}</span>
                       </div>
                       <div className="dashboard__booking-meta-item">
-                        <span>📅</span>
-                        <span>{booking.slot?.date} — {booking.slot?.startTime}</span>
+												<div className="flex_calendar">
+													<span>📅 {booking.slot?.date}</span>
+													<span>{booking.slot?.startTime}</span>
+												</div>
                       </div>
                       {booking.notes && (
                         <div className="dashboard__booking-meta-item">
