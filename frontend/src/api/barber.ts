@@ -2,8 +2,8 @@ import { apiClient } from './client';
 
 export interface WeeklyHours {
   [day: string]: {
-    open: string; // HH:MM
-    close: string; // HH:MM
+    open: string;
+    close: string;
   };
 }
 
@@ -25,13 +25,16 @@ export interface UpdateProfileRequest {
 }
 
 export const barberApi = {
-  // Ottieni profilo barbiere (auth)
+  getPublicBarber: async (): Promise<{ id: string; name: string }> => {
+    const { data } = await apiClient.get('/barber/public');
+    return data;
+  },
+
   getProfile: async (): Promise<BarberProfile> => {
     const { data } = await apiClient.get<BarberProfile>('/barber/profile');
     return data;
   },
 
-  // Aggiorna profilo barbiere (auth)
   updateProfile: async (request: UpdateProfileRequest): Promise<BarberProfile> => {
     const { data } = await apiClient.patch<BarberProfile>('/barber/profile', request);
     return data;

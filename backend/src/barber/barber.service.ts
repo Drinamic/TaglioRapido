@@ -6,6 +6,14 @@ import { UpdateBarberProfileDto } from './dto/barber.dto';
 export class BarberService {
   constructor(private prisma: PrismaService) {}
 
+  async getPublicBarber() {
+    const barber = await this.prisma.barber.findFirst();
+
+    if (!barber) throw new NotFoundException('Nessun barbiere trovato');
+
+    return { id: barber.id, name: barber.name };
+  }
+
   async getProfile(barberId: string) {
     const barber = await this.prisma.barber.findUnique({ where: { id: barberId } });
 

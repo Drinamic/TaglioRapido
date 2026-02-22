@@ -25,6 +25,7 @@ services:
     container_name: barber-backend-dev
     restart: unless-stopped
     environment:
+      FRONTEND_URL: http://localhost:5173
       NODE_ENV: development
       PORT: 3000
       DATABASE_HOST: postgres
@@ -54,7 +55,7 @@ services:
     restart: unless-stopped
     environment:
       VITE_API_URL: http://localhost:3000
-      VITE_BARBER_ID: 35aa6d35-5d0d-49a2-9d42-aaee9c679b10
+      VITE_API_TARGET: http://barber-backend-dev:3000
     ports:
       - "5173:5173"
     networks:

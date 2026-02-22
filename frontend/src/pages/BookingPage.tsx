@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Slot } from '@/api/slots';
 import { bookingsApi } from '@/api/bookings';
+import { barberApi } from '@/api/barber';
 import { useSlots } from '@/hooks/useSlots';
 import { BarberCalendar } from '@/components/BarberCalendar';
 import { SlotList } from '@/components/SlotList';
@@ -12,12 +13,18 @@ import './BookingPage.css';
 export const BookingPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const barberId = searchParams.get('barberId') || import.meta.env.VITE_BARBER_ID;
 
+  const [barberId, setBarberId] = useState<string>(searchParams.get('barberId') || '');
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!barberId) {
+      barberApi.getPublicBarber().then((b) => setBarberId(b.id)).catch(console.error);
+    }
+  }, []);
 
   const { slots, isLoading, refetch } = useSlots(barberId, format(selectedDate, 'yyyy-MM-dd'));
 
@@ -52,11 +59,9 @@ export const BookingPage = () => {
 
   return (
     <div className="booking-page">
-      {/* Background decoration */}
       <div className="booking-page__bg-pattern" aria-hidden="true" />
 
       <div className="booking-page__container">
-        {/* Hero */}
         <div className="booking-page__hero">
           <div className="booking-page__hero-icon">✂️</div>
           <h1 className="booking-page__title">Prenota il tuo taglio</h1>
@@ -77,7 +82,6 @@ export const BookingPage = () => {
         )}
 
         <div className="booking-page__content">
-          {/* Calendar Card */}
           <div className="card booking-page__card">
             <div className="section-header">
               <div className="section-header__icon">📅</div>
@@ -92,7 +96,6 @@ export const BookingPage = () => {
             />
           </div>
 
-          {/* Slots Card */}
           <div className="card booking-page__card">
             <div className="booking-page__slots-header">
               <div className="section-header" style={{ marginBottom: 0 }}>
@@ -116,7 +119,6 @@ export const BookingPage = () => {
         </div>
       </div>
 
-      {/* Booking Form Modal */}
       {selectedSlot && (
         <>
           <div
