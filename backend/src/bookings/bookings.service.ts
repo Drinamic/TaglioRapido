@@ -1,59 +1,40 @@
-import {
-  Injectable,
-  NotFoundException,
-  BadRequestException,
-  ConflictException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Booking, BookingStatus } from './booking.entity';
-import { Slot } from '../slots/slot.entity';
-import { Barber } from '../barber/barber.entity';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { BookingStatus } from './booking-status.enum';
 import { CreateBookingDto, UpdateBookingStatusDto } from './dto/bookings.dto';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class BookingsService {
   constructor(
-    @InjectRepository(Booking)
-    private bookingRepository: Repository<Booking>,
-    @InjectRepository(Slot)
-    private slotRepository: Repository<Slot>,
-    @InjectRepository(Barber)
-    private barberRepository: Repository<Barber>,
+    private prisma: PrismaService,
     private configService: ConfigService,
   ) {}
 
-  async createBooking(createDto: CreateBookingDto) {
-    const { slotId, clientName, clientPhone, notes } = createDto;
+  async createBooking(dto: CreateBookingDto) {
+    const slot = await this.prisma.slot.findUnique({ where: { id: dto.slotId } });
 
-    const slot = await this.slotRepository.findOne({
-      where: { id: slotId },
-    });
+    if (!slot) throw new NotFoundException('Slot non trovato');
+    if (!slot.available) throw new ConflictException('Slot non disponibile');
 
-    if (!slot) {
-      throw new NotFoundException('Slot non trovato');
-    }
+    const token = this.generateToken();
 
-    if (!slot.available) {
-      throw new ConflictException('Slot non disponibile');
-    }
-
-    const token = this.generateBookingToken();
-
-    const booking = this.bookingRepository.create({
-      slotId,
-      clientName,
-      clientPhone,
-      notes,
-      token,
-      status: BookingStatus.PENDING,
-    });
-
-    await this.bookingRepository.save(booking);
-
-    slot.available = false;
-    await this.slotRepository.save(slot);
+    const [booking] = await this.prisma.$transaction([
+      this.prisma.booking.create({
+        data: {
+          slotId: dto.slotId,
+          clientName: dto.clientName,
+          clientPhone: dto.clientPhone,
+          notes: dto.notes,
+          token,
+          status: BookingStatus.PENDING,
+        },
+      }),
+      this.prisma.slot.update({
+        where: { id: dto.slotId },
+        data: { available: false },
+      }),
+    ]);
 
     return {
       bookingId: booking.id,
@@ -66,14 +47,12 @@ export class BookingsService {
   }
 
   async checkBookingStatus(token: string) {
-    const booking = await this.bookingRepository.findOne({
+    const booking = await this.prisma.booking.findUnique({
       where: { token },
-      relations: ['slot'],
+      include: { slot: true },
     });
 
-    if (!booking) {
-      throw new NotFoundException('Prenotazione non trovata');
-    }
+    if (!booking) throw new NotFoundException('Prenotazione non trovata');
 
     return {
       token: booking.token,
@@ -87,134 +66,90 @@ export class BookingsService {
   }
 
   async getBarberBookings(barberId: string, status?: BookingStatus) {
-    const queryBuilder = this.bookingRepository
-      .createQueryBuilder('booking')
-      .leftJoinAndSelect('booking.slot', 'slot')
-      .where('slot.barberId = :barberId', { barberId })
-      .orderBy('slot.date', 'ASC')
-      .addOrderBy('slot.startTime', 'ASC');
-
-    if (status) {
-      queryBuilder.andWhere('booking.status = :status', { status });
-    }
-
-    return queryBuilder.getMany();
+    return this.prisma.booking.findMany({
+      where: {
+        slot: { barberId },
+        ...(status && { status }),
+      },
+      include: { slot: true },
+      orderBy: [{ slot: { date: 'asc' } }, { slot: { startTime: 'asc' } }],
+    });
   }
 
-  async updateBookingStatus(
-    bookingId: string,
-    barberId: string,
-    updateDto: UpdateBookingStatusDto,
-  ) {
-    const booking = await this.bookingRepository.findOne({
+  async updateBookingStatus(bookingId: string, barberId: string, dto: UpdateBookingStatusDto) {
+    const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
-      relations: ['slot'],
+      include: { slot: true },
     });
 
-    if (!booking) {
-      throw new NotFoundException('Prenotazione non trovata');
-    }
-
-    if (booking.slot.barberId !== barberId) {
-      throw new BadRequestException('Non autorizzato');
-    }
+    if (!booking) throw new NotFoundException('Prenotazione non trovata');
+    if (booking.slot.barberId !== barberId) throw new BadRequestException('Non autorizzato');
 
     const oldStatus = booking.status;
-    booking.status = updateDto.status;
 
-    // Se confermata con duration custom, occupa slot aggiuntivi
-    if (updateDto.status === BookingStatus.CONFIRMED) {
-      booking.confirmedAt = new Date();
-
-      if (updateDto.duration) {
-        booking.duration = updateDto.duration;
-        await this.occupyAdditionalSlots(booking, updateDto.duration);
-      }
-    }
-
-    await this.bookingRepository.save(booking);
-
-    if (
-      oldStatus === BookingStatus.PENDING &&
-      updateDto.status === BookingStatus.CONFIRMED
-    ) {
-      await this.sendWhatsAppNotification(booking);
-    }
-
-    if (updateDto.status === BookingStatus.DECLINED) {
-      const slot = await this.slotRepository.findOne({
-        where: { id: booking.slotId },
-      });
-      if (slot) {
-        slot.available = true;
-        await this.slotRepository.save(slot);
-      }
-    }
-
-    return {
-      bookingId: booking.id,
-      status: booking.status,
-      message: `Prenotazione ${updateDto.status.toLowerCase()}`,
-    };
-  }
-
-  // Occupa slot aggiuntivi in base alla durata
-  private async occupyAdditionalSlots(booking: Booking, duration: number) {
-    const barber = await this.barberRepository.findOne({
-      where: { id: booking.slot.barberId },
+    const updated = await this.prisma.booking.update({
+      where: { id: bookingId },
+      data: {
+        status: dto.status,
+        ...(dto.status === BookingStatus.CONFIRMED && {
+          confirmedAt: new Date(),
+          ...(dto.duration && { duration: dto.duration }),
+        }),
+      },
     });
 
+    if (dto.status === BookingStatus.CONFIRMED && dto.duration) {
+      await this.occupyAdditionalSlots(booking.slot, dto.duration, barberId);
+    }
+
+    if (oldStatus === BookingStatus.PENDING && dto.status === BookingStatus.CONFIRMED) {
+      await this.sendWhatsAppNotification(updated, booking.slot);
+    }
+
+    if (dto.status === BookingStatus.DECLINED) {
+      await this.prisma.slot.update({
+        where: { id: booking.slotId },
+        data: { available: true },
+      });
+    }
+
+    return { bookingId: updated.id, status: updated.status, message: `Prenotazione ${dto.status.toLowerCase()}` };
+  }
+
+  private async occupyAdditionalSlots(
+    slot: { barberId: string; date: string; startTime: string },
+    duration: number,
+    barberId: string,
+  ) {
+    const barber = await this.prisma.barber.findUnique({ where: { id: barberId } });
     if (!barber) return;
 
-    const slotDuration = barber.defaultSlotDuration;
-    const slotsNeeded = Math.ceil(duration / slotDuration);
+    const slotsNeeded = Math.ceil(duration / barber.defaultSlotDuration);
+    if (slotsNeeded <= 1) return;
 
-    if (slotsNeeded <= 1) return; // Solo 1 slot, già occupato
-
-    // Trova slot successivi
-    const nextSlots = await this.slotRepository
-      .createQueryBuilder('slot')
-      .where('slot.barberId = :barberId', { barberId: booking.slot.barberId })
-      .andWhere('slot.date = :date', { date: booking.slot.date })
-      .andWhere('slot.startTime > :startTime', { startTime: booking.slot.startTime })
-      .orderBy('slot.startTime', 'ASC')
-      .take(slotsNeeded - 1)
-      .getMany();
-
-    // Marca come non disponibili
-    for (const slot of nextSlots) {
-      slot.available = false;
-      await this.slotRepository.save(slot);
-    }
-  }
-
-  private async sendWhatsAppNotification(booking: Booking) {
-    const bookingWithSlot = await this.bookingRepository.findOne({
-      where: { id: booking.id },
-      relations: ['slot'],
+    const nextSlots = await this.prisma.slot.findMany({
+      where: { barberId, date: slot.date, startTime: { gt: slot.startTime } },
+      orderBy: { startTime: 'asc' },
+      take: slotsNeeded - 1,
     });
 
-    const whatsappNumber = this.configService.get('WHATSAPP_BUSINESS_NUMBER');
-
-    const message = `Ciao ${bookingWithSlot.clientName}! La tua prenotazione è stata confermata per il ${bookingWithSlot.slot.date} alle ${bookingWithSlot.slot.startTime}. Codice prenotazione: ${bookingWithSlot.token}`;
-
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-    console.log(`📱 WhatsApp trigger per ${booking.clientPhone}:`);
-    console.log(`   URL: ${whatsappUrl}`);
-    console.log(`   Messaggio: ${message}`);
-
-    return whatsappUrl;
+    await this.prisma.slot.updateMany({
+      where: { id: { in: nextSlots.map((s) => s.id) } },
+      data: { available: false },
+    });
   }
 
-  private generateBookingToken(): string {
+  private async sendWhatsAppNotification(booking: { clientName: string; token: string; clientPhone: string }, slot: { date: string; startTime: string }) {
+    const number = this.configService.get('WHATSAPP_BUSINESS_NUMBER');
+    const message = `Ciao ${booking.clientName}! La tua prenotazione è stata confermata per il ${slot.date} alle ${slot.startTime}. Codice: ${booking.token}`;
+    const url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+
+    console.log(`📱 WhatsApp trigger per ${booking.clientPhone}:\n   URL: ${url}`);
+    return url;
+  }
+
+  private generateToken(): string {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-    let token = '';
-
-    for (let i = 0; i < 8; i++) {
-      token += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-
-    return token;
+    return Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
   }
 }

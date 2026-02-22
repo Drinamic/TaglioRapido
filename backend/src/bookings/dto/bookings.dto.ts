@@ -1,5 +1,5 @@
 import { IsNotEmpty, IsString, IsOptional, IsEnum, IsUUID, IsInt, Min } from 'class-validator';
-import { BookingStatus } from '../booking.entity';
+import { BookingStatus } from '../booking-status.enum';
 
 export class CreateBookingDto {
   @IsUUID()

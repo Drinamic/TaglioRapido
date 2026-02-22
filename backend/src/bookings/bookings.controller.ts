@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { BookingsService } from './bookings.service';
 import { CreateBookingDto, UpdateBookingStatusDto } from './dto/bookings.dto';
-import { BookingStatus } from './booking.entity';
+import { BookingStatus } from './booking-status.enum';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('bookings')
