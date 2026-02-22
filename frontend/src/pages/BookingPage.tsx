@@ -12,7 +12,7 @@ import './BookingPage.css';
 export const BookingPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const barberId = searchParams.get('barberId') || 'd2e19d64-16fa-4b42-b200-60541f279103';
+  const barberId = searchParams.get('barberId') || import.meta.env.VITE_BARBER_ID;
 
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);

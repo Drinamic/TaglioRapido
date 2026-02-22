@@ -20,7 +20,7 @@ services:
       retries: 5
 
   backend:
-    image: drinamic/taglio-rapido-backend:1.0.1
+    image: drinamic/taglio-rapido-backend:1.0.2
     container_name: barber-backend
     restart: unless-stopped
     environment:
@@ -41,11 +41,12 @@ services:
     command: npm run start:prod
 
   frontend:
-    image: drinamic/taglio-rapido-frontend:1.0.3
+    image: drinamic/taglio-rapido-frontend:1.0.6
     container_name: barber-frontend
     restart: unless-stopped
     environment:
       VITE_API_URL: ${VITE_API_URL}
+      VITE_BARBER_ID: ${VITE_BARBER_ID}
     networks:
       - barber-network
 

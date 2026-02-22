@@ -1,7 +1,9 @@
+// src/slots/slots.service.ts
+
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSlotDto, UpdateSlotDto, GenerateSlotsDto } from './dto/slots.dto';
-import { format, addDays } from 'date-fns';
+import { format } from 'date-fns';
 
 @Injectable()
 export class SlotsService {
@@ -48,13 +50,14 @@ export class SlotsService {
       current += duration;
     }
 
-    return this.prisma.slot.createMany({ data: slots });
+    await this.prisma.slot.createMany({ data: slots });
+    return this.prisma.slot.findMany({ where: { barberId, date }, orderBy: { startTime: 'asc' } });
   }
 
   async getAvailableSlots(barberId: string, date: string) {
     const [slots, barber] = await Promise.all([
       this.prisma.slot.findMany({
-        where: { barberId, date },
+        where: { barberId, date, available: true },
         orderBy: { startTime: 'asc' },
       }),
       this.prisma.barber.findUnique({ where: { id: barberId } }),
@@ -86,7 +89,10 @@ export class SlotsService {
     const results = [];
 
     for (let i = 0; i < 7; i++) {
-      const date = format(addDays(new Date(weekStart), i), 'yyyy-MM-dd');
+      const [year, month, day] = weekStart.split('-').map(Number);
+      const d = new Date(year, month - 1, day + i);
+      const date = format(d, 'yyyy-MM-dd');
+
       try {
         const result = await this.generateSlots(barberId, { date });
         results.push({ date, slots: result });
@@ -99,8 +105,10 @@ export class SlotsService {
   }
 
   private getDayOfWeek(dateString: string): string {
+    const [year, month, day] = dateString.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
     const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    return days[new Date(dateString).getDay()];
+    return days[date.getDay()];
   }
 
   private minutesToTime(minutes: number): string {
