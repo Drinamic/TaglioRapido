@@ -129,7 +129,7 @@ The repository does not provide a `.env.example`. Variables are read from a `.en
 | `VITE_API_TARGET` | frontend (dev) | Backend target of the Vite dev proxy (defaults to `http://localhost:3000`) |
 | `VITE_BARBER_ID` | frontend | Defined in the root `.env`; not referenced in the current frontend source |
 
-> **Security note:** a `.env` file is currently tracked in the repository even though `.gitignore` lists it. Use strong, unique values for production secrets, do not commit real credentials, and consider removing the file from version control and rotating any secret it contains.
+> **Security note:** `.env` is listed in `.gitignore` and is no longer tracked. Never commit real credentials; use strong, unique values in production. Earlier commits in the Git history still contain the previous `.env` contents, so rotate any secret that was ever stored there (`JWT_SECRET`, database password).
 
 ## Installation and Setup
 
